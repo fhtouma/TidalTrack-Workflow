@@ -1,0 +1,9 @@
+task_id,sim_id,model,run_relpath,source_run,c_2,s_001,f_star,Re_Rvir,n_sersic,R_peri,R_apo,DM_InteractionCrossSection,DM_InteractionVelocityScale,status
+Sim_0020_SIDM10,Sim_0020,SIDM10,Sim_0020/SIDM10,../tt/Sim_0020,5.0,0.6,0.01,0.02,0.5,50.0,100.0,10.0,0.0,Pending
+Sim_0020_SIDMv,Sim_0020,SIDMv,Sim_0020/SIDMv,../tt/Sim_0020,5.0,0.6,0.01,0.02,0.5,50.0,100.0,100.0,60.0,Pending
+Sim_0040_SIDM10,Sim_0040,SIDM10,Sim_0040/SIDM10,../tt/Sim_0040,5.0,0.6,0.05,0.04,0.5,50.0,100.0,10.0,0.0,Pending
+Sim_0040_SIDMv,Sim_0040,SIDMv,Sim_0040/SIDMv,../tt/Sim_0040,5.0,0.6,0.05,0.04,0.5,50.0,100.0,100.0,60.0,Pending
+Sim_0041_SIDM10,Sim_0041,SIDM10,Sim_0041/SIDM10,../tt/Sim_0041,5.0,0.6,0.05,0.04,1.0,50.0,100.0,10.0,0.0,Pending
+Sim_0041_SIDMv,Sim_0041,SIDMv,Sim_0041/SIDMv,../tt/Sim_0041,5.0,0.6,0.05,0.04,1.0,50.0,100.0,100.0,60.0,Pending
+Sim_0281_SIDM10,Sim_0281,SIDM10,Sim_0281/SIDM10,../tt/Sim_0281,10.0,0.6,0.05,0.04,1.0,35.0,100.0,10.0,0.0,Pending
+Sim_0281_SIDMv,Sim_0281,SIDMv,Sim_0281/SIDMv,../tt/Sim_0281,10.0,0.6,0.05,0.04,1.0,35.0,100.0,100.0,60.0,Pending

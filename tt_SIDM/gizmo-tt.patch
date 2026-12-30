@@ -1,0 +1,164 @@
+--- a/allvars.h
++++ b/allvars.h
+@@ -1977,6 +1977,11 @@
+     HubbleParam;		/*!< little `h', i.e. Hubble constant in units of 100 km/s/Mpc.  Only needed to get absolute physical values for cooling physics */
+ 
+   double BoxSize;		/*!< Boxsize in case periodic boundary conditions are used */
++
++#ifdef GRAVITY_ANALYTIC
++  /* Fixed NFW halo parameters, in the same code units and convention as Gadget4. */
++  double Mass_NFW, c_NFW, Rvir_NFW;
++#endif
+ 
+ 
+   /* Code options */
+--- a/begrun.c
++++ b/begrun.c
+@@ -879,6 +879,23 @@
+       strcpy(alternate_tag[nt], "Box_Size_In_Code_Units");
+       addr[nt] = &All.BoxSize;
+       id[nt++] = REAL;
++
++#ifdef GRAVITY_ANALYTIC
++      strcpy(tag[nt], "Mass_NFW");
++      strcpy(alternate_tag[nt], "NFW_M200");
++      addr[nt] = &All.Mass_NFW;
++      id[nt++] = REAL;
++
++      strcpy(tag[nt], "c_NFW");
++      strcpy(alternate_tag[nt], "NFW_Concentration");
++      addr[nt] = &All.c_NFW;
++      id[nt++] = REAL;
++
++      strcpy(tag[nt], "Rvir_NFW");
++      strcpy(alternate_tag[nt], "NFW_R200");
++      addr[nt] = &All.Rvir_NFW;
++      id[nt++] = REAL;
++#endif
+ 
+       strcpy(tag[nt], "MaxMemSize");
+       strcpy(alternate_tag[nt], "Max_Memory_Per_MPI_Task_in_MB");
+--- a/gravity/analytic_gravity.h
++++ b/gravity/analytic_gravity.h
+@@ -44,7 +44,7 @@
+     //GravAccel_KeplerianOrbit();         // keplerian disk (2D or 3D)
+     //GravAccel_KeplerianTestProblem();   // keplerian disk with special boundaries for test problem
+     //GravAccel_GrowingDiskPotential();   // time-dependent (adiabatically growing) disk
+-    //GravAccel_StaticNFW();              // NFW profile sphere
++    GravAccel_StaticNFW();                // NFW profile sphere
+     //GravAccel_PaczynskiWiita();         // Paczynski-Wiita pseudo-Newtonian potential
+ #endif
+ #ifdef STARFORGE_GMC_TURBINIT
+@@ -400,11 +400,10 @@
+ 
+ 
+ 
+-/* static NFW potential (parameters set below) */
++/* static NFW potential: M200, c200, and R200 are set in the parameter file. */
+ void GravAccel_StaticNFW()
+ {
+-    double NFW_M200=100, NFW_C=10; /* NFW mass inside R200 (in code units), and concentration =R200/Rs */
+-    double R200 = pow(NFW_M200*All.G/(100.*All.Hubble_H0_CodeUnits*All.Hubble_H0_CodeUnits), 1./3.), Rs=R200/NFW_C; /* using R200 = R where mean density = 200x critical density, and Rs=R200/c200 */
++    double Rs=All.Rvir_NFW/All.c_NFW, cfac=log(1+All.c_NFW)-All.c_NFW/(1+All.c_NFW); /* Rvir_NFW is Gadget4's R200, and Rs=R200/c200 */
+     int i,k; for(i = FirstActiveParticle; i >= 0; i = NextActiveParticle[i])
+     {
+         double dp[3]; for(k=0;k<3;k++) {dp[k]=P[i].Pos[k];}
+@@ -413,10 +412,10 @@
+ #elif defined(BOX_PERIODIC)
+         dp[0] -= boxHalf_X; dp[1] -= boxHalf_Y; dp[2] -= boxHalf_Z;
+ #endif
+-        double r2=dp[0]*dp[0]+dp[1]*dp[1]+dp[2]*dp[2], r=sqrt(r2), x=r/Rs, cfac=log(1+NFW_C)-NFW_C/(1+NFW_C);
++        double r2=dp[0]*dp[0]+dp[1]*dp[1]+dp[2]*dp[2], r=sqrt(r2), x=r/Rs;
+         if(r>0) {
+-            double mfac = (log(1+x)-x/(1+x)) / (x*x); if(x<=0.04) {mfac=0.5-2.*x/3.+0.75*x*x;} /* expression works well for larger x, small-x leads to potential numerical errors */
+-            for(k=0;k<3;k++) {P[i].GravAccel[k] += -All.G * mfac * NFW_M200/(cfac*Rs*Rs) * (dp[k]/r);}}
++            double Menc=All.Mass_NFW*(log(1+x)-x/(1+x))/cfac;
++            for(k=0;k<3;k++) {P[i].GravAccel[k] += -All.G*Menc*dp[k]/(r2*r);}}
+     } // for(i = FirstActiveParticle; i >= 0; i = NextActiveParticle[i]) //
+ }
+ 
+@@ -484,4 +483,3 @@
+ }
+ #endif
+ 
+-
+--- a/init.c
++++ b/init.c
+@@ -76,13 +76,29 @@
+             if(RestartFlag >= 2 && RestartSnapNum >= 0)
+             {
+                 char fname[1000];
+-                if(All.NumFilesPerSnapshot > 1) {sprintf(fname, "%s/snapdir_%03d/%s_%03d", All.OutputDir, RestartSnapNum, All.SnapshotFileBase, RestartSnapNum);}
++                if(All.NumFilesPerSnapshot > 1) {sprintf(fname, "%s/%s_%03d", All.OutputDir, All.SnapshotFileBase, RestartSnapNum);}
+                     else {sprintf(fname, "%s%s_%03d", All.OutputDir, All.SnapshotFileBase, RestartSnapNum);}
+                 read_ic(fname);
+ 
+             }
+             else {read_ic(All.InitCondFile);}
+             break;
++
++        case 5:  // 你新增的 case
++        if(RestartFlag >= 2 && RestartSnapNum >= 0)
++        {
++            char fname[1000];
++            if(All.NumFilesPerSnapshot > 1) {
++                sprintf(fname, "%s/%s_%03d", All.OutputDir, All.SnapshotFileBase, RestartSnapNum);  // 修改了路径
++            } else {
++                sprintf(fname, "%s%s_%03d", All.OutputDir, All.SnapshotFileBase, RestartSnapNum);
++            }
++            read_ic(fname);
++        }
++        else {
++            read_ic(All.InitCondFile);  // 保持逻辑完整
++        }
++        break;
+ 
+         default:
+             if(ThisTask == 0) {printf("ICFormat=%d not supported.\n", All.ICFormat);}
+--- a/io.c
++++ b/io.c
+@@ -2620,8 +2620,13 @@
+         case IO_POS:
+         case IO_VEL:
+         case IO_ID:
++#ifdef NO_CHILD_IDS_IN_SNAPSHOTS
++            return 1;           /* basic phase-space blocks always present */
++#else
+         case IO_CHILD_ID:
+         case IO_GENERATION_ID:
++            return 1;           /* child IDs retained for split/merge capable runs */
++#endif
+         case IO_MASS:
+         case IO_U:
+         case IO_RHO:
+--- a/Makefile
++++ b/Makefile
+@@ -102,6 +102,17 @@
+ 
+ 
+ #----------------------------------------------------------------------------------------------
++ifeq ($(SYSTYPE),"TT-gcc")
++CC       = mpicc
++CXX      = mpic++
++FC       = mpif90
++OPTIMIZE = -O3 -fno-pie -no-pie -g -Wall
++GSL_INCL = -I/usr/include/gsl/
++GSL_LIBS = -lgsl -lgslcblas
++HDF5INCL = -I/usr/include/hdf5/serial/ -DH5_USE_16_API
++HDF5LIB  = -L/usr/lib/x86_64-linux-gnu/hdf5/serial/ -lhdf5 -lz
++endif
++
+ ifeq ($(SYSTYPE),"Stampede")
+ CC       =  mpicc
+ CXX      =  mpic++
+--- a/Makefile.systype
++++ b/Makefile.systype
+@@ -6,7 +6,7 @@
+ #
+ #############
+ 
+-SYSTYPE="Frontera"
++SYSTYPE="TT-gcc"
+ #SYSTYPE="Stampede2"
+ #SYSTYPE="Bridges2"
+ #SYSTYPE="Anvil"

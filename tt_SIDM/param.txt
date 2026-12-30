@@ -1,0 +1,73 @@
+% GIZMO N-body NFW validation run. Units match tt/Sim_0012:
+% length = kpc, mass = 1e10 Msun, velocity = km/s, time = 0.9778 Gyr.
+
+InitCondFile                ./ics
+OutputDir                   ./snapshots
+SnapshotFileBase            snap
+RestartFile                 restart
+ICFormat                    3
+SnapFormat                  3
+
+TimeLimitCPU                86400
+CpuTimeBetRestartFile       3600
+ResubmitOn                   0
+ResubmitCommand              dummy
+MaxMemSize                  2000
+PartAllocFactor             2.0
+BufferSize                  100
+
+TimeBegin                   0.0
+TimeMax                     5.0
+ComovingIntegrationOn       0
+Omega0                      0.0
+OmegaLambda                 0.0
+OmegaBaryon                 0.0
+HubbleParam                 1.0
+BoxSize                     0.0
+
+OutputListOn                0
+OutputListFilename          output_times_unused.txt
+TimeBetSnapshot             0.02
+TimeOfFirstSnapshot         0.0
+TimeBetStatistics           0.01
+NumFilesPerSnapshot         1
+NumFilesWrittenInParallel   1
+
+ErrTolIntAccuracy           0.01
+CourantFac                  0.3
+MaxSizeTimestep             0.01
+MinSizeTimestep             0.0
+% GIZMO enforces a strict lower bound (>0.1); 0.1001 is the closest valid value to Gadget4's 0.1.
+ErrTolTheta                 0.1001
+ErrTolForceAcc              0.001
+MaxRMSDisplacementFac       0.125
+TreeDomainUpdateFrequency   0.01
+
+DesNumNgb                   64
+MaxNumNgbDeviation          1
+
+% PartType1 elastic SIDM: sigma/m in cm^2/g; velocity-independent in this baseline.
+AGS_DesNumNgb               64
+AGS_MaxNumNgbDeviation      1
+DM_InteractionCrossSection  10.0
+DM_InteractionVelocityScale 0
+DM_DissipationFactor        0
+DM_KickPerCollision         0
+
+UnitLength_in_cm            3.085678e21
+UnitMass_in_g               1.989e43
+UnitVelocity_in_cm_per_s    1e5
+GravityConstantInternal     0
+
+% Mapped from Gadget4 softening class assignments; only types 1 and 4 exist in these ICs.
+Softening_Type0             0.026666
+Softening_Type1             0.026666
+Softening_Type2             0.003
+Softening_Type3             0.025
+Softening_Type4             0.026666
+Softening_Type5             0.026666
+
+% Fixed external NFW halo: identical convention and values to tt/Sim_0012/Gadget4.
+Mass_NFW                    1e2
+c_NFW                       10
+Rvir_NFW                    206.288

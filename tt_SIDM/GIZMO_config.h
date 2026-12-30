@@ -1,0 +1,6 @@
+#define GRAVITY_ANALYTIC 
+#define DM_SIDM 2
+#define NO_CHILD_IDS_IN_SNAPSHOTS 
+#define DEVELOPER_MODE 
+#define NO_CHILD_IDS_IN_ICS 
+#define USE_MPI_IN_PLACE 
